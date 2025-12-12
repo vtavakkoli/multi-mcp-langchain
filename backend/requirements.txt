@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+requests
+pydantic
+python-dotenv
+
+# LangChain stack (versions taken from a known working setup)
+langchain
+langchain-core
+langchain-community
+langchain-ollama
+langchain-mcp-adapters 
+mcp

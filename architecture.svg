@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760">
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#111827"/>
+    </linearGradient>
+
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#e5e7eb"/>
+    </marker>
+
+    <style>
+      .panel { rx:22; ry:22; stroke: rgba(255,255,255,0.18); stroke-width:2; filter:url(#shadow); }
+      .card  { rx:18; ry:18; stroke: rgba(255,255,255,0.22); stroke-width:2; filter:url(#shadow); }
+      .title { font: 700 22px Inter, Arial, sans-serif; fill:#f9fafb; }
+      .h2    { font: 650 16px Inter, Arial, sans-serif; fill:#f9fafb; }
+      .text  { font: 14px Inter, Arial, sans-serif; fill:#e5e7eb; }
+      .muted { font: 12px Inter, Arial, sans-serif; fill:#cbd5e1; }
+      .line  { stroke:#e5e7eb; stroke-width:2.4; fill:none; marker-end:url(#arrow); opacity:0.9; }
+      .dline { stroke:#e5e7eb; stroke-width:2.2; stroke-dasharray:6 7; fill:none; marker-end:url(#arrow); opacity:0.75; }
+      .chip  { rx:10; ry:10; fill: rgba(255,255,255,0.12); stroke: rgba(255,255,255,0.18); stroke-width:1.5; }
+      .small { font: 12px Inter, Arial, sans-serif; fill:#f1f5f9; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1280" height="760" fill="url(#bg)"/>
+
+  <!-- Header -->
+  <text x="56" y="64" class="title">Multi-MCP Tool Architecture</text>
+
+  <!-- Compose boundary -->
+  <rect x="44" y="120" width="1192" height="610" class="panel" fill="rgba(255,255,255,0.06)"/>
+
+  <!-- ==================== ROW 1: CORE SERVICES ==================== -->
+
+  <!-- Frontend card -->
+  <rect x="90" y="200" width="290" height="140" class="card" fill="#1d4ed8"/>
+  <text x="118" y="241" class="h2">frontend</text>
+  <text x="118" y="267" class="text">NGINX + HTML/JS UI</text>
+  <rect x="118" y="287" width="120" height="26" class="chip"/>
+  <text x="128" y="306" class="small">ports: 6180:80</text>
+
+  <!-- Backend card -->
+  <rect x="480" y="190" width="350" height="160" class="card" fill="#7c3aed"/>
+  <text x="508" y="231" class="h2">backend</text>
+  <text x="508" y="257" class="text">LangChain agent service</text>
+  <text x="508" y="281" class="muted">Orchestrator</text>
+  <rect x="508" y="301" width="130" height="26" class="chip"/>
+  <text x="518" y="320" class="small">ports: 6100:6100</text>
+
+  <!-- ==================== ROW 2: TOOLS & DEPENDENCIES ==================== -->
+
+  <!-- SearXNG card (Moved slightly to align) -->
+  <rect x="90" y="450" width="290" height="150" class="card" fill="#059669"/>
+  <text x="118" y="491" class="h2">searxng</text>
+  <text x="118" y="517" class="text">Metasearch backend</text>
+  <rect x="118" y="541" width="135" height="26" class="chip"/>
+  <text x="128" y="560" class="small">ports: 6190:8080</text>
+
+  <!-- MCP cluster panel -->
+  <rect x="450" y="415" width="760" height="295" class="panel" fill="rgba(255,255,255,0.04)"/>
+  <text x="478" y="446" class="h2">MCP Tool Servers</text>
+
+  <!-- MCP-Search (MOVED: Now next to SearXNG) -->
+  <rect x="480" y="460" width="220" height="100" class="card" fill="#22c55e"/>
+  <text x="504" y="495" class="h2">mcp-search</text>
+  <text x="504" y="520" class="text">web search</text>
+  <text x="504" y="544" class="muted">6103:8000</text>
+
+  <!-- Other MCPs (Grid Layout) -->
+  <rect x="730" y="460" width="220" height="100" class="card" fill="#f59e0b"/>
+  <text x="754" y="495" class="h2">mcp-matrix</text>
+  <text x="754" y="520" class="text">matrix ops</text>
+  <text x="754" y="544" class="muted">6101:8000</text>
+
+  <rect x="970" y="460" width="220" height="100" class="card" fill="#ef4444"/>
+  <text x="994" y="495" class="h2">mcp-hanoi</text>
+  <text x="994" y="520" class="text">tower of hanoi</text>
+  <text x="994" y="544" class="muted">6102:8000</text>
+
+  <rect x="730" y="580" width="220" height="100" class="card" fill="#06b6d4"/>
+  <text x="754" y="615" class="h2">mcp-weather</text>
+  <text x="754" y="640" class="text">weather util</text>
+  <text x="754" y="664" class="muted">6104:8000</text>
+
+  <rect x="970" y="580" width="220" height="100" class="card" fill="#a855f7"/>
+  <text x="994" y="615" class="h2">mcp-time</text>
+  <text x="994" y="640" class="text">time util</text>
+  <text x="994" y="664" class="muted">6105:8000</text>
+
+  <!-- Host Ollama (Top Right) -->
+  <rect x="860" y="32" width="376" height="74" class="card" fill="rgba(255,255,255,0.08)"/>
+  <text x="886" y="66" class="h2">Host: Ollama</text>
+  <text x="886" y="90" class="muted">http://localhost:11434</text>
+
+  <!-- ==================== ARROWS ==================== -->
+
+  <!-- Browser -> frontend -->
+  <path d="M 44 270 L 90 270" class="dline"/>
+  <text x="50" y="255" class="muted">Browser</text>
+
+  <!-- frontend -> backend -->
+  <path d="M 380 270 L 480 270" class="line"/>
+  <text x="395" y="255" class="muted">HTTP</text>
+
+  <!-- backend -> MCP Cluster (Vertical) -->
+  <path d="M 655 350 L 655 415" class="line"/>
+  <text x="665" y="390" class="muted">MCP Calls</text>
+
+  <!-- mcp-search -> searxng (NOW: Short & Direct) -->
+  <path d="M 480 510 L 380 510" class="dline"/>
+  <text x="390" y="495" class="small">Depends on</text>
+
+  <!-- backend -> host ollama -->
+  <path d="M 830 220 L 1050 220 L 1050 114" class="dline"/>
+  <text x="890" y="210" class="muted">OLLAMA_BASE_URL</text>
+
+</svg>

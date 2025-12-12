@@ -1,0 +1,85 @@
+services:
+  backend:
+    build: ./backend
+    container_name: mcp-backend
+    environment:
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - OLLAMA_MODEL=ministral-3:3b
+      - MCP_MATRIX_URL=http://mcp-matrix:8000/mcp
+      - MCP_HANOI_URL=http://mcp-hanoi:8000/mcp
+      - MCP_SEARCH_URL=http://mcp-search:8000/mcp
+      - MCP_WEATHER_URL=http://mcp-weather:8000/mcp
+      - MCP_TIME_URL=http://mcp-time:8000/mcp
+    ports:
+      - "6100:6100"
+    depends_on:
+      - mcp-matrix
+      - mcp-hanoi
+      - mcp-search
+      - mcp-weather
+      - mcp-time
+
+  frontend:
+    build: ./frontend
+    container_name: mcp-frontend
+    ports:
+      - "6180:80"
+    depends_on:
+      - backend
+
+  mcp-matrix:
+    build: ./mcp-servers/matrix
+    container_name: mcp-matrix
+    ports:
+      - "6101:8000"
+
+  mcp-hanoi:
+    build: ./mcp-servers/hanoi
+    container_name: mcp-hanoi
+    ports:
+      - "6102:8000"
+  
+  mcp-search:
+    build: ./mcp-servers/search
+    container_name: mcp-search
+    ports:
+      - "6103:8000"
+    environment:
+        - SEARXNG_URL=http://searxng:8080
+    depends_on:
+        - searxng
+    
+  
+  mcp-weather:
+    build: ./mcp-servers/weather
+    container_name: mcp-weather
+    ports:
+      - "6104:8000"
+  
+  mcp-time:
+    build: ./mcp-servers/time
+    container_name: mcp-time
+    ports:
+      - "6105:8000"
+      
+
+  searxng:
+    image: searxng/searxng:latest
+    container_name: custom-searxng
+    ports:
+      - "6190:8080"
+    volumes:
+      - ./searxng:/etc/searxng:rw
+    environment:
+      - SEARXNG_BASE_URL=http://localhost:6190/
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "1m"
+        max-file: "1"
