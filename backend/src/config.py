@@ -6,11 +6,11 @@ class Config:
     OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "ministral-3:3b")
 
     # MCP HTTP endpoints (full URLs including /mcp)
-    MCP_MATRIX_URL = os.getenv("MCP_MATRIX_URL", "http://mcp-matrix:6101/mcp")
-    MCP_HANOI_URL = os.getenv("MCP_HANOI_URL", "http://mcp-hanoi:6102/mcp")
+    MCP_MATRIX_URL = os.getenv("MCP_MATRIX_URL", "http://mcp-matrix:8000/mcp")
+    MCP_HANOI_URL = os.getenv("MCP_HANOI_URL", "http://mcp-hanoi:8000/mcp")
     MCP_SEARCH_URL = os.getenv("MCP_SEARCH_URL", "http://mcp-search:8000/mcp")
-    MCP_WEATHER_URL = os.getenv("MCP_WEATHER_URL", "http://mcp-weather:8002/mcp")
-    MCP_TIME_URL = os.getenv("MCP_TIME_URL", "http://mcp-time:8001/mcp")
+    MCP_WEATHER_URL = os.getenv("MCP_WEATHER_URL", "http://mcp-weather:8000/mcp")
+    MCP_TIME_URL = os.getenv("MCP_TIME_URL", "http://mcp-time:8000/mcp")
 
     SEARXNG_URL = os.getenv("SEARXNG_URL", "http://searxng:8080")
 
