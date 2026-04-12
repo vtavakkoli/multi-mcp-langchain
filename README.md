@@ -1,147 +1,179 @@
+# multi-mcp-langchain
 
-# MCP Test with LangChain
+A Docker-first **Multi-MCP agent system** built with **LangChain**, **FastAPI**, **Ollama**, and **SearXNG**.
 
-This repository demonstrates a **Multi‑MCP (Model Context Protocol) setup integrated with LangChain**.
-It shows how to expose tools via MCP servers and consume them from a LangChain agent while keeping the
-architecture modular and extensible.
+This repository demonstrates a practical architecture for exposing multiple domain tools through MCP servers and orchestrating them from a backend agent service consumed by a lightweight frontend.
 
-## ✨ Features
+## Project Overview
 
-- 🔌 MCP server exposing tools via FastMCP
-- 🧠 LangChain agent consuming multiple MCP tools
-- 🌐 Example web search tool (SearXNG)
-- 🐳 Docker‑friendly setup
-- 🧩 Clean separation between tools, agent logic, and frontend
+`multi-mcp-langchain` is designed as a modular reference implementation for:
 
-## 📂 Project Structure
+- Running multiple MCP tool servers (matrix, hanoi, search, weather, time).
+- Connecting those servers to a LangChain-powered backend agent.
+- Serving a simple frontend to interact with the agent.
+- Using SearXNG for private/self-hostable web search.
+- Operating the full stack through Docker Compose.
 
-```
-multi-mcp-tool/
-├─ docker-compose.yml
-├─ README.md
-├─ backend/
-├─ frontend/
-├─ mcp-servers/
-│  ├─ matrix/
-│  ├─ hanoi/
-│  ├─ search/
-│  ├─ weather/
-│  └─ time/
-└─ searxng/
-```
+## Architecture Summary
 
-### Key folders
+- **Frontend (NGINX static app)** sends user prompts to backend `/chat`.
+- **Backend (FastAPI + LangChain)** coordinates model calls and MCP tool usage.
+- **MCP servers** provide specialized capabilities behind `/mcp` endpoints.
+- **SearXNG** is used by the search MCP server for web search results.
+- **Ollama** provides the local LLM runtime consumed by backend.
 
-- **backend/**: LangChain agent service (exposes API on `:6100`)
-- **frontend/**: static UI served by NGINX (exposes UI on `:6180`)
-- **mcp-servers/**: one folder per MCP tool server (each exposes `/mcp` on container port `8000`)
-- **searxng/**: custom SearXNG image + configuration (exposes `:6190`)
-
-
-## 🚀 Quick Start (Docker)
-
-### Prerequisites
-- Docker Desktop (or Docker Engine) with **Docker Compose v2**
-- (Optional) Ollama running on the host at `http://localhost:11434`
-
-> The backend container connects to Ollama via:
-> `OLLAMA_BASE_URL=http://host.docker.internal:11434`
-
-### 1️⃣ Build & run everything
-From the repository root:
-
-```bash
-docker compose up --build
-```
-
-### 2️⃣ Open the UI
-- Frontend: `http://localhost:6180`
-
-### 3️⃣ Verify services (optional)
-- Backend: `http://localhost:6100`
-- SearXNG: `http://localhost:6190`
-- MCP endpoints:
-  - matrix: `http://localhost:6101/mcp`
-  - hanoi: `http://localhost:6102/mcp`
-  - search: `http://localhost:6103/mcp`
-  - weather: `http://localhost:6104/mcp`
-  - time: `http://localhost:6105/mcp`
-
-### 4️⃣ Stop
-```bash
-docker compose down
-```
-
-### Troubleshooting
-- If Ollama is not running, start it on the host (or change `OLLAMA_BASE_URL` / `OLLAMA_MODEL` in `docker-compose.yml`).
-- On Linux, `host.docker.internal` may not work by default; use `--add-host=host.docker.internal:host-gateway` or set `OLLAMA_BASE_URL` to your host IP.
-
-
-## 🐳 Docker Compose Details
-
-This project is designed to run **fully containerized** with Docker Compose:
-
-- **frontend** → `http://localhost:6180`
-- **backend** → `http://localhost:6100`
-- **searxng** → `http://localhost:6190`
-- MCP tool servers:
-  - matrix → `http://localhost:6101/mcp`
-  - hanoi → `http://localhost:6102/mcp`
-  - search → `http://localhost:6103/mcp`
-  - weather → `http://localhost:6104/mcp`
-  - time → `http://localhost:6105/mcp`
-
-### Run
-```bash
-docker compose up --build
-```
-
-### How it’s wired
-
-The **backend** container calls MCP servers via internal Docker DNS:
-
-- `MCP_MATRIX_URL=http://mcp-matrix:8000/mcp`
-- `MCP_HANOI_URL=http://mcp-hanoi:8000/mcp`
-- `MCP_SEARCH_URL=http://mcp-search:8000/mcp`
-- `MCP_WEATHER_URL=http://mcp-weather:8000/mcp`
-- `MCP_TIME_URL=http://mcp-time:8000/mcp`
-
-The backend also talks to Ollama running on the host:
-
-- `OLLAMA_BASE_URL=http://host.docker.internal:11434`
-- `OLLAMA_MODEL=ministral-3:3b`
-
-The **mcp-search** server uses SearXNG:
-
-- `SEARXNG_URL=http://searxng:8080`
-
-
-
-## 🔍 Example Tool
-
-**Internet Search Tool**
-- Powered by SearXNG
-- Returns top results with title, URL, and snippet
-- Can be extended with more MCP tools easily
+> Keep the existing architecture diagram as the primary visual reference:
 
 ![Architecture](architecture.svg)
 
-## 🛠️ Environment Variables
+## Repository Structure
 
-| Variable        | Description                       | Default |
-|-----------------|-----------------------------------|---------|
-| SEARXNG_URL     | SearXNG instance URL              | http://searxng:8080 |
+```text
+multi-mcp-langchain/
+├── architecture.svg
+├── docker-compose.yml
+├── .env.example
+├── backend/
+│   ├── Dockerfile
+│   ├── requirements.txt
+│   └── src/
+├── frontend/
+│   ├── Dockerfile
+│   ├── default.conf
+│   └── html/
+├── mcp-servers/
+│   ├── hanoi/
+│   ├── matrix/
+│   ├── search/
+│   ├── time/
+│   └── weather/
+├── searxng/
+│   ├── settings.yml
+│   └── uwsgi.ini
+└── .github/workflows/
+```
 
-## 📌 Notes
+## Prerequisites
 
-- MCP keeps tool context **small and explicit**
-- Ideal for **agent‑to‑agent** or **tool‑centric architectures**
-- Avoids prompt bloat by delegating logic to tools
+- Docker Engine 24+ (or Docker Desktop)
+- Docker Compose v2+
+- (Optional but recommended) Ollama installed on host machine
+- Git
 
-## 📜 License
+## Docker Quick Start
 
-MIT License
+1. **Clone the repository**
 
----
+   ```bash
+   git clone <your-fork-or-repo-url>
+   cd multi-mcp-langchain
+   ```
 
-Made with ❤️ for experimenting with **Agentic AI + MCP + LangChain**
+2. **Create environment file**
+
+   ```bash
+   cp .env.example .env
+   ```
+
+3. **Start the stack**
+
+   ```bash
+   docker compose up --build
+   ```
+
+4. **Access services**
+
+   - Frontend: <http://localhost:6180>
+   - Backend health: <http://localhost:6100/health>
+   - SearXNG: <http://localhost:6190>
+
+5. **Stop services**
+
+   ```bash
+   docker compose down
+   ```
+
+## Optional Local Development Setup
+
+You can run only the backend locally while keeping MCP servers in Docker.
+
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn src.main:app --reload --host 0.0.0.0 --port 6100
+```
+
+Then ensure local environment variables point to running MCP endpoints.
+
+## Environment Variables
+
+Primary configuration values are listed in `.env.example`.
+
+| Variable | Purpose | Default |
+|---|---|---|
+| `OLLAMA_BASE_URL` | Ollama endpoint used by backend | `http://host.docker.internal:11434` |
+| `OLLAMA_MODEL` | Model identifier for LangChain/Ollama | `ministral-3:3b` |
+| `MCP_MATRIX_URL` | Matrix MCP endpoint | `http://mcp-matrix:8000/mcp` |
+| `MCP_HANOI_URL` | Hanoi MCP endpoint | `http://mcp-hanoi:8000/mcp` |
+| `MCP_SEARCH_URL` | Search MCP endpoint | `http://mcp-search:8000/mcp` |
+| `MCP_WEATHER_URL` | Weather MCP endpoint | `http://mcp-weather:8000/mcp` |
+| `MCP_TIME_URL` | Time MCP endpoint | `http://mcp-time:8000/mcp` |
+| `SEARXNG_URL` | Internal SearXNG URL used by search MCP | `http://searxng:8080` |
+| `BACKEND_PORT` | Backend host port mapping | `6100` |
+| `FRONTEND_PORT` | Frontend host port mapping | `6180` |
+| `SEARXNG_PORT` | SearXNG host port mapping | `6190` |
+
+## MCP Server Overview
+
+The repository includes the following MCP servers:
+
+- **matrix**: matrix/math-oriented utility tools.
+- **hanoi**: Tower of Hanoi helper logic.
+- **search**: search abstraction over SearXNG.
+- **weather**: weather-related tooling.
+- **time**: time and date utility tooling.
+
+Each MCP service exposes `/mcp` on internal container port `8000` and is published via Docker Compose host ports `6101`–`6105`.
+
+## Service Ports
+
+| Service | Container Port | Host Port |
+|---|---:|---:|
+| frontend | 80 | 6180 |
+| backend | 6100 | 6100 |
+| mcp-matrix | 8000 | 6101 |
+| mcp-hanoi | 8000 | 6102 |
+| mcp-search | 8000 | 6103 |
+| mcp-weather | 8000 | 6104 |
+| mcp-time | 8000 | 6105 |
+| searxng | 8080 | 6190 |
+
+## Troubleshooting
+
+- **Backend cannot reach Ollama**
+  - Ensure Ollama is running on host and model is pulled.
+  - On Linux, `host.docker.internal` may require Docker host-gateway mapping.
+- **Search tool returns empty/failed results**
+  - Verify SearXNG container health and `SEARXNG_URL` value.
+- **Port conflicts**
+  - Change published host ports in `docker-compose.yml` or `.env` values.
+- **MCP tool call failures**
+  - Confirm each MCP service is healthy and endpoint includes `/mcp`.
+
+## Contributing
+
+Please see [CONTRIBUTING.md](CONTRIBUTING.md) for development workflow and contribution standards.
+
+## Security
+
+Please see [SECURITY.md](SECURITY.md) for responsible disclosure instructions.
+
+## License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
+
+## Author
+
+Written by **Vahid Tavakkoli**, 2026.

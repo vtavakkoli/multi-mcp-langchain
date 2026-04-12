@@ -1,13 +1,13 @@
-fastapi
-uvicorn[standard]
-requests
-pydantic
-python-dotenv
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+requests==2.32.3
+pydantic==2.11.3
+python-dotenv==1.1.0
 
-# LangChain stack (versions taken from a known working setup)
-langchain
-langchain-core
-langchain-community
-langchain-ollama
-langchain-mcp-adapters 
-mcp
+# LangChain stack
+langchain==0.3.25
+langchain-core==0.3.60
+langchain-community==0.3.24
+langchain-ollama==0.3.2
+langchain-mcp-adapters==0.1.1
+mcp==1.7.1
